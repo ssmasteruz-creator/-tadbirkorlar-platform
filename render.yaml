@@ -1,0 +1,19 @@
+# Деплой на Render (https://render.com) — нативный Node-сервис.
+# Подключите репозиторий в Render → New → Blueprint, он прочитает этот файл.
+services:
+  - type: web
+    name: tadbirkorlar-platform
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: NODE_ENV
+        value: production
+      - key: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true

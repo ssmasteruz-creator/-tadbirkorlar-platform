@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+.git
+*.log
+_shot.mjs
+*.md
+!README.md
