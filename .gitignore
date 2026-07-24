@@ -6,3 +6,4 @@ data/*.db-*
 *.log
 .DS_Store
 _shot.mjs
+_tour.mjs

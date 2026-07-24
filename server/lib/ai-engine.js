@@ -26,11 +26,11 @@ const TAX_REGIME = {
 }
 
 const STARTUP_STEPS = [
-  { uz: 'Biznes-rejani yakunlash', ru: 'Финализировать бизнес-план' },
-  { uz: 'Soliq rejimini tanlash', ru: 'Выбрать налоговый режим' },
-  { uz: 'Bank hisob raqamini faollashtirish', ru: 'Активировать банковский счёт' },
-  { uz: 'Kommunal xizmatlarni ulash', ru: 'Подключить коммунальные услуги' },
-  { uz: 'Marketing kanallarini ishga tushirish', ru: 'Запустить маркетинговые каналы' }
+  { uz: 'Biznes rejangizni yozib chiqing', ru: 'Напишите план своего бизнеса' },
+  { uz: 'Qaysi soliqni to‘lashni tanlang', ru: 'Выберите, какой налог будете платить' },
+  { uz: 'Bank hisobingizni ishga tushiring', ru: 'Включите свой банковский счёт' },
+  { uz: 'Gaz, suv, elektrni ulang', ru: 'Подключите газ, воду, свет' },
+  { uz: 'Mijozlarni jalb qilishni boshlang', ru: 'Начните привлекать клиентов' }
 ]
 
 // Диагностика бизнес-идеи → рыночный балл, уровень риска, рекомендованная модель.
@@ -49,8 +49,8 @@ export function diagnose(idea = '', sector = 'services') {
     tax_regime: TAX_REGIME[sector] || TAX_REGIME.services,
     startup_steps: STARTUP_STEPS,
     note: risk === 'high'
-      ? { uz: 'Yuqori risk: moliyaviy rejani sinchiklab tuzing.', ru: 'Высокий риск: тщательно проработайте финансовый план.' }
-      : { uz: 'Bozor imkoniyatlari qulay.', ru: 'Рыночные возможности благоприятны.' }
+      ? { uz: 'Risk yuqori — pul rejasini yaxshilab o‘ylab ko‘ring.', ru: 'Риск высокий — хорошо продумайте, куда пойдут деньги.' }
+      : { uz: 'Bu sohada imkoniyat yaxshi.', ru: 'В этой сфере хорошие возможности.' }
   }
 
   return { market_score: marketScore, risk_level: risk, recommended_model: recommendedModel }
@@ -74,24 +74,24 @@ export function scoring({ connectedServices = 0, ageDays = 0, tin = '' }) {
 // Чат-бот бизнес-консультанта: интент по ключевым словам → шаблонный ответ.
 const REPLIES = {
   tax: {
-    uz: 'Soliq bo‘yicha: aylanmangiz 1 mlrd so‘mgacha bo‘lsa, aylanmadan soliq (4%) tavsiya etiladi.',
-    ru: 'По налогам: при обороте до 1 млрд сум рекомендуется налог с оборота (4%).'
+    uz: 'Yillik savdongiz 1 mlrd so‘mdan kam bo‘lsa, eng qulayi — savdodan 4% soliq to‘lash.',
+    ru: 'Если продажи за год меньше 1 млрд сум, удобнее всего платить 4% с оборота.'
   },
   credit: {
-    uz: 'Kredit uchun: kredit skoringingiz reytingiga qarab imtiyozli dasturlar mavjud.',
-    ru: 'По кредитам: в зависимости от вашего кредитного рейтинга доступны льготные программы.'
+    uz: 'Biznesingiz bahosi yaxshi bo‘lsa, past foizli kredit olishingiz mumkin. Bahoni kabinetda ko‘rasiz.',
+    ru: 'Если оценка вашего бизнеса хорошая, можно взять кредит под низкий процент. Оценку видно в кабинете.'
   },
   export: {
-    uz: 'Eksport bo‘yicha: eksportda QQS 0% va bojxona imtiyozlari qo‘llaniladi.',
-    ru: 'По экспорту: при экспорте применяется НДС 0% и таможенные льготы.'
+    uz: 'Chet elga sotsangiz, QQS to‘lamaysiz (0%) va bojxonada yengilliklar bor.',
+    ru: 'Если продаёте за границу, НДС платить не нужно (0%) и на таможне есть льготы.'
   },
   register: {
-    uz: 'Ro‘yxatdan o‘tish platforma orqali avtomatik amalga oshiriladi — 6 bosqich.',
-    ru: 'Регистрация выполняется автоматически через платформу — 6 этапов.'
+    uz: 'Biznes ochish 6 qadamdan iborat va bir kunda tugaydi. «Biznes ochish» tugmasini bosing.',
+    ru: 'Открытие бизнеса — это 6 шагов, всё за один день. Нажмите «Открыть бизнес».'
   },
   default: {
-    uz: 'Men AI biznes-maslahatchisiman. Soliq, kredit, eksport yoki ro‘yxatdan o‘tish haqida so‘rang.',
-    ru: 'Я AI бизнес-консультант. Спросите про налоги, кредиты, экспорт или регистрацию.'
+    uz: 'Men sizning yordamchingizman. Soliq, kredit, chet elga sotish yoki biznes ochish haqida so‘rang.',
+    ru: 'Я ваш помощник. Спросите про налоги, кредиты, продажи за границу или открытие бизнеса.'
   }
 }
 

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { db } from '../db.js'
 import { requireAuth, apiError } from '../auth.js'
 import { diagnose } from '../lib/ai-engine.js'
+import * as claude from '../lib/claude.js'
 import { publicQuestions, grade } from '../lib/test-bank.js'
 import {
   genTIN, genBankAccount, genStatCode, genCertNumber, genEdsSerial, genEnterpriseName
@@ -51,10 +52,20 @@ router.post('/', (req, res) => {
 })
 
 // --- Этап 2: AI-диагностика ------------------------------------------------
-router.post('/:id/ai', (req, res) => {
+router.post('/:id/ai', async (req, res) => {
   const app = loadOwned(req, res)
   if (!app) return
-  const result = diagnose(app.business_idea, app.sector)
+  let result = null
+  if (claude.isEnabled()) {
+    try {
+      result = await claude.diagnoseAI({
+        idea: app.business_idea, sector: app.sector, region: app.region
+      })
+    } catch (e) {
+      console.warn('[ai] Claude недоступен, откат на правила:', e.message)
+    }
+  }
+  if (!result) result = { ...diagnose(app.business_idea, app.sector), source: 'rules' }
   db.prepare(
     `INSERT INTO ai_reports (application_id, market_score, risk_level, recommended_model)
      VALUES (?, ?, ?, ?)`
@@ -182,7 +193,11 @@ router.get('/:id', (req, res) => {
   const certificate = db.prepare('SELECT * FROM certificates WHERE application_id = ?').get(app.id)
   const enterprise = db.prepare('SELECT * FROM enterprises WHERE application_id = ?').get(app.id)
   if (report) report.recommended_model = JSON.parse(report.recommended_model || '{}')
-  res.json({ application: app, report, progress, certificate, enterprise })
+  const owner = db.prepare('SELECT full_name FROM users WHERE id = ?').get(app.user_id)
+  res.json({
+    application: app, report, progress, certificate, enterprise,
+    holder: owner?.full_name || null
+  })
 })
 
 // --- Список моих заявок ----------------------------------------------------

@@ -21,6 +21,19 @@ router.get('/', (req, res) => {
     'SELECT COALESCE(NULLIF(region, \'\'), \'—\') AS key, COUNT(*) AS value FROM enterprises GROUP BY key ORDER BY value DESC'
   ).all()
 
+  // Динамика регистраций по месяцам (последние 12).
+  const monthly = db.prepare(`
+    SELECT strftime('%Y-%m', registered_at) AS month, COUNT(*) AS value
+    FROM enterprises
+    WHERE registered_at >= date('now', '-12 months')
+    GROUP BY month ORDER BY month
+  `).all()
+
+  // Топ-сектор и топ-регион для акцентов.
+  const topSector = db.prepare(
+    "SELECT sector AS key, COUNT(*) AS value FROM enterprises GROUP BY key ORDER BY value DESC LIMIT 1"
+  ).get()
+
   // Услуги: подключено / всего.
   const svc = db.prepare(
     "SELECT SUM(status = 'connected') AS connected, COUNT(*) AS total FROM services"
@@ -75,8 +88,10 @@ router.get('/', (req, res) => {
       registeredApps,
       servicesConnected,
       servicesTotal,
-      avgRegistrationDays: avgDays
+      avgRegistrationDays: avgDays,
+      topSector: topSector?.key || null
     },
+    monthly,
     bySector,
     byRegion,
     ratingDist,

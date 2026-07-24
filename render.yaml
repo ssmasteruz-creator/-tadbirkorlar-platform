@@ -8,6 +8,12 @@ services:
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     autoDeploy: true
+    # Постоянный диск: база SQLite переживает перезапуски и редеплои.
+    # (На бесплатном плане диски недоступны — переключите plan на starter.)
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: 24.13.0
@@ -17,3 +23,10 @@ services:
         value: "1"
       - key: JWT_SECRET
         generateValue: true
+      # Файл базы на постоянном диске
+      - key: DB_PATH
+        value: /var/data/app.db
+      # Ключ Claude API — задайте в панели Render, чтобы включить настоящий AI.
+      # Без него платформа работает на встроенных правилах.
+      - key: ANTHROPIC_API_KEY
+        sync: false

@@ -73,6 +73,87 @@ export function KpiCard({ icon, value, label, tone = 'brand' }) {
   )
 }
 
+// График динамики (area + линия + точки) на чистом SVG.
+export function AreaChart({ data, height = 180, labelFn }) {
+  if (!data?.length) return null
+  const W = 720
+  const H = height
+  const padL = 34
+  const padB = 24
+  const padT = 10
+  const max = Math.max(1, ...data.map((d) => d.value))
+  const stepX = data.length > 1 ? (W - padL - 10) / (data.length - 1) : 0
+  const x = (i) => padL + i * stepX
+  const y = (v) => padT + (1 - v / max) * (H - padT - padB)
+
+  const line = data.map((d, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(d.value)}`).join(' ')
+  const area = `${line} L ${x(data.length - 1)} ${H - padB} L ${x(0)} ${H - padB} Z`
+  const ticks = [0, Math.round(max / 2), max]
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img">
+      <defs>
+        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2f63b0" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#2f63b0" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      {/* сетка и подписи оси Y */}
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={padL} x2={W - 6} y1={y(t)} y2={y(t)} stroke="#e6eef8" strokeWidth="1" />
+          <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#82abdd">{t}</text>
+        </g>
+      ))}
+      <path d={area} fill="url(#areaFill)" />
+      <path d={line} fill="none" stroke="#1f4c93" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      {data.map((d, i) => (
+        <g key={d.key ?? i}>
+          <circle cx={x(i)} cy={y(d.value)} r="3.5" fill="#fff" stroke="#1f4c93" strokeWidth="2" />
+          <title>{`${labelFn ? labelFn(d.key) : d.key}: ${d.value}`}</title>
+        </g>
+      ))}
+      {/* подписи оси X — через одну, чтобы не наезжали */}
+      {data.map((d, i) => (
+        (data.length <= 8 || i % 2 === 0) && (
+          <text key={'x' + i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="9.5" fill="#82abdd">
+            {labelFn ? labelFn(d.key) : d.key}
+          </text>
+        )
+      ))}
+    </svg>
+  )
+}
+
+// Кольцевая диаграмма долей (donut) на чистом SVG.
+export function Donut({ data, size = 170, colors }) {
+  const total = data.reduce((s, d) => s + d.value, 0) || 1
+  const R = size / 2
+  const r = R - 16
+  const C = 2 * Math.PI * r
+  let offset = 0
+  const palette = colors || ['#1f4c93', '#2f63b0', '#4f83c9', '#82abdd', '#b3cdec', '#0f766e', '#0891b2', '#7c3aed']
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img">
+      <g transform={`rotate(-90 ${R} ${R})`}>
+        {data.map((d, i) => {
+          const frac = d.value / total
+          const dash = `${frac * C} ${C - frac * C}`
+          const el = (
+            <circle key={d.key} cx={R} cy={R} r={r} fill="none"
+              stroke={palette[i % palette.length]} strokeWidth="22"
+              strokeDasharray={dash} strokeDashoffset={-offset} />
+          )
+          offset += frac * C
+          return el
+        })}
+      </g>
+      <text x={R} y={R - 2} textAnchor="middle" fontSize="22" fontWeight="700" fill="#173257">{total}</text>
+      <text x={R} y={R + 16} textAnchor="middle" fontSize="10" fill="#82abdd">100%</text>
+    </svg>
+  )
+}
+
 // Горизонтальная столбчатая диаграмма (без внешних библиотек).
 export function BarList({ data, labelFn }) {
   const max = Math.max(1, ...data.map((d) => d.value))

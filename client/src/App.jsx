@@ -10,6 +10,7 @@ import Cabinet from './pages/Cabinet'
 import Services from './pages/Services'
 import Dashboard from './pages/Dashboard'
 import Calculator from './pages/Calculator'
+import DocumentPage from './pages/Document'
 
 // Защищённый маршрут: требует авторизацию (и опционально роли).
 function Protected({ children, roles }) {
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="/cabinet" element={<Protected><Cabinet /></Protected>} />
               <Route path="/services" element={<Protected><Services /></Protected>} />
               <Route path="/calculator" element={<Protected><Calculator /></Protected>} />
+              <Route path="/document/:appId/:kind" element={<Protected><DocumentPage /></Protected>} />
               <Route path="/dashboard" element={<Protected roles={['gov', 'operator']}><Dashboard /></Protected>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

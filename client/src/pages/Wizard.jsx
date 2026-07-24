@@ -78,10 +78,90 @@ export default function Wizard() {
     setEnterprise(enterprise)
   })
 
+  // --- Демо-тур: автоматически проходит все 6 шагов (для презентации) ---
+  const [tour, setTour] = useState(false)
+  const DEMO_IDEAS = [
+    { business_idea: 'Onlayn IT xizmatlari va veb-saytlar studiyasi', sector: 'it', region: 'Toshkent' },
+    { business_idea: 'Milliy taomlar kafesi va yetkazib berish xizmati', sector: 'food', region: 'Samarqand' },
+    { business_idea: 'Issiqxonada sabzavot yetishtirish', sector: 'agro', region: 'Farg‘ona' }
+  ]
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+
+  const runTour = async () => {
+    if (tour) return
+    setTour(true); setErr(null)
+    try {
+      const demo = DEMO_IDEAS[Math.floor(Math.random() * DEMO_IDEAS.length)]
+      setForm(demo)
+      await pause(900)
+
+      setBusy(true)
+      const { application } = await api.post('/api/registration', demo)
+      const { report } = await api.post(`/api/registration/${application.id}/ai`)
+      setReport(report); setBusy(false); setStep(1)
+      await pause(2200)
+
+      setBusy(true)
+      const { modules } = await api.get(`/api/registration/${application.id}/training`)
+      setModules(modules); setBusy(false); setStep(2)
+      await pause(1800)
+
+      setBusy(true)
+      await api.post(`/api/registration/${application.id}/training/complete`, { modules_done: modules.length })
+      const { questions } = await api.get(`/api/registration/${application.id}/test?lang=${lang}`)
+      setQuestions(questions); setBusy(false); setStep(3)
+      await pause(1200)
+
+      // Правильные ответы демо-теста
+      const demoAnswers = { q1: 1, q2: 1, q3: 0, q4: 1, q5: 1, q6: 1, q7: 1, q8: 1 }
+      for (const [k, v] of Object.entries(demoAnswers)) {
+        setAnswers((a) => ({ ...a, [k]: v }))
+        await pause(120)
+      }
+      await pause(500)
+
+      setBusy(true)
+      const res = await api.post(`/api/registration/${application.id}/test`, { answers: demoAnswers })
+      setTestResult(res); setBusy(false)
+      await pause(1200)
+      setStep(4)
+
+      setBusy(true)
+      const { certificate } = await api.post(`/api/registration/${application.id}/certificate`)
+      setCert(certificate); setBusy(false); setStep(5)
+      await pause(2000)
+
+      setBusy(true)
+      const { enterprise } = await api.post(`/api/registration/${application.id}/register`)
+      setEnterprise(enterprise); setBusy(false)
+      setAppId(application.id)
+    } catch (e) {
+      setErr(tObj({ uz: e.message_uz, ru: e.message_ru }) || 'Error')
+      setBusy(false)
+    } finally {
+      setTour(false)
+    }
+  }
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-brand-800">{t('wizard.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-brand-800">{t('wizard.title')}</h1>
+        {step === 0 && !enterprise && (
+          <button onClick={runTour} disabled={tour}
+            className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50 disabled:opacity-60">
+            <Icon name="bolt" size={16} />
+            {tour ? t('tour.running') : t('tour.start')}
+          </button>
+        )}
+      </div>
       <Stepper steps={STEP_KEYS} current={step} />
+      {tour && (
+        <div className="rounded-xl bg-brand-50 border border-brand-100 px-4 py-2.5 text-sm text-brand-700 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
+          {t('tour.hint')}
+        </div>
+      )}
 
       <Card className="p-6">
         {err && <p className="mb-4 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}

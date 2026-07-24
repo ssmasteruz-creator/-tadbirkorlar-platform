@@ -189,7 +189,9 @@ const PATHS = {
       <path d="M9 12l2 2 4-4" />
     </>
   ),
-  chevron: <path d="M9 6l6 6-6 6" />
+  chevron: <path d="M9 6l6 6-6 6" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />
 }
 
 // Соответствие типов услуг иконкам.

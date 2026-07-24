@@ -55,7 +55,8 @@ export default function Landing() {
             <Emblem size={52} className="text-white" />
             <div className="leading-tight">
               <div className="text-xs uppercase tracking-widest text-brand-100">{t('app.country')}</div>
-              <div className="text-sm font-semibold">{t('app.title')}</div>
+              <div className="text-base font-bold">{t('app.short')}</div>
+              <div className="text-xs text-brand-100/80">{t('app.operator')}</div>
             </div>
           </div>
 

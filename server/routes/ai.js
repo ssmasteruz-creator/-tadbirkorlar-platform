@@ -2,20 +2,40 @@ import { Router } from 'express'
 import { db } from '../db.js'
 import { requireAuth, apiError } from '../auth.js'
 import { diagnose, chat, scoring } from '../lib/ai-engine.js'
+import * as claude from '../lib/claude.js'
 
 const router = Router()
 router.use(requireAuth)
 
+// GET /api/ai/status — включён ли настоящий AI (для индикатора в интерфейсе).
+router.get('/status', (req, res) => {
+  res.json({ ai: claude.isEnabled() ? 'claude' : 'rules' })
+})
+
 // POST /api/ai/diagnose — быстрая диагностика идеи (без привязки к заявке).
-router.post('/diagnose', (req, res) => {
-  const { business_idea = '', sector = 'services' } = req.body || {}
-  res.json({ report: diagnose(business_idea, sector) })
+router.post('/diagnose', async (req, res) => {
+  const { business_idea = '', sector = 'services', region = '' } = req.body || {}
+  if (claude.isEnabled()) {
+    try {
+      return res.json({ report: await claude.diagnoseAI({ idea: business_idea, sector, region }) })
+    } catch (e) {
+      console.warn('[ai] Claude недоступен, откат на правила:', e.message)
+    }
+  }
+  res.json({ report: { ...diagnose(business_idea, sector), source: 'rules' } })
 })
 
 // POST /api/ai/chat — бизнес-консультант.
-router.post('/chat', (req, res) => {
-  const { message = '', lang = 'ru' } = req.body || {}
-  res.json(chat(message, lang))
+router.post('/chat', async (req, res) => {
+  const { message = '', lang = 'ru', history = [] } = req.body || {}
+  if (claude.isEnabled()) {
+    try {
+      return res.json(await claude.chatAI({ message, lang, history }))
+    } catch (e) {
+      console.warn('[ai] Claude недоступен, откат на правила:', e.message)
+    }
+  }
+  res.json({ ...chat(message, lang), source: 'rules' })
 })
 
 // GET /api/ai/scoring/:enterpriseId — скоринг субъекта.

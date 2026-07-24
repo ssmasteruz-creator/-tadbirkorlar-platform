@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useT, SECTORS } from '../i18n'
-import { Card, Spinner, KpiCard, BarList } from '../components/ui'
+import { Card, Spinner, KpiCard, BarList, AreaChart, Donut } from '../components/ui'
 import Icon from '../components/Icons'
 
+const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
+const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+
 export default function Dashboard() {
-  const { t, tObj } = useT()
+  const { t, tObj, lang } = useT()
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
 
@@ -21,10 +24,23 @@ export default function Dashboard() {
     return s ? tObj(s) : key
   }
   const ratingData = Object.entries(data.ratingDist).map(([key, value]) => ({ key, value }))
+  // «2026-07» → «июл» / «iyl»
+  const monthLabel = (key) => {
+    const m = Number(String(key).slice(5, 7)) - 1
+    return (lang === 'uz' ? MONTHS_UZ : MONTHS_RU)[m] || key
+  }
+  const monthly = data.monthly || []
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-brand-800">{t('dash.title')}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-bold text-brand-800">{t('dash.title')}</h1>
+        {data.summary.topSector && (
+          <span className="text-sm text-brand-500">
+            {t('dash.topSector')}: <b className="text-brand-700">{sectorLabel(data.summary.topSector)}</b>
+          </span>
+        )}
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard icon={<Icon name="building" size={20} />} value={data.summary.totalEnterprises} label={t('dash.enterprises')} />
@@ -33,10 +49,36 @@ export default function Dashboard() {
         <KpiCard icon={<Icon name="clock" size={20} />} value={data.summary.avgRegistrationDays <= 1 ? '≤1' : data.summary.avgRegistrationDays} label={t('dash.avgDays')} tone="amber" />
       </div>
 
+      {/* Динамика регистраций по месяцам */}
+      {monthly.length > 1 && (
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="font-semibold text-brand-800">{t('dash.dynamics')}</h2>
+            <span className="text-xs text-brand-400">{t('dash.last12')}</span>
+          </div>
+          <AreaChart data={monthly.map((m) => ({ key: m.month, value: m.value }))} labelFn={monthLabel} />
+        </Card>
+      )}
+
       <div className="grid lg:grid-cols-2 gap-6">
         <Card className="p-6">
           <h2 className="font-semibold text-brand-800 mb-4">{t('dash.bySector')}</h2>
-          {data.bySector.length ? <BarList data={data.bySector} labelFn={sectorLabel} /> : <Empty />}
+          {data.bySector.length ? (
+            <div className="flex items-center gap-5">
+              <Donut data={data.bySector} />
+              <div className="flex-1 space-y-1.5">
+                {data.bySector.slice(0, 6).map((s, i) => (
+                  <div key={s.key} className="flex items-center gap-2 text-sm">
+                    <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{
+                      background: ['#1f4c93', '#2f63b0', '#4f83c9', '#82abdd', '#b3cdec', '#0f766e'][i]
+                    }} />
+                    <span className="flex-1 text-brand-600 truncate">{sectorLabel(s.key)}</span>
+                    <span className="font-medium text-brand-800">{s.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : <Empty />}
         </Card>
         <Card className="p-6">
           <h2 className="font-semibold text-brand-800 mb-4">{t('dash.byRegion')}</h2>

@@ -8,6 +8,14 @@ import registrationRoutes from './routes/registration.js'
 import aiRoutes from './routes/ai.js'
 import servicesRoutes from './routes/services.js'
 import dashboardRoutes from './routes/dashboard.js'
+import calculationsRoutes from './routes/calculations.js'
+
+// Локальные настройки из .env (ключ Claude и пр.), если файл есть.
+try {
+  process.loadEnvFile()
+} catch {
+  /* .env отсутствует — работаем на переменных окружения */
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProd = process.env.NODE_ENV === 'production'
@@ -31,6 +39,7 @@ app.use('/api/registration', registrationRoutes)
 app.use('/api/ai', aiRoutes)
 app.use('/api/services', servicesRoutes)
 app.use('/api/dashboard', dashboardRoutes)
+app.use('/api/calculations', calculationsRoutes)
 
 // В проде Express отдаёт собранный фронтенд из ../dist.
 if (isProd) {

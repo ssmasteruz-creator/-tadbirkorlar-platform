@@ -73,9 +73,19 @@ export default function Cabinet() {
         </div>
       )}
 
-      <Link to="/services" className="inline-block px-5 py-2.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100">
-        {t('services.title')} →
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/services" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100">
+          {t('services.title')} →
+        </Link>
+        <Link to={`/document/${ent.application_id}/certificate`}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50">
+          <Icon name="award" size={18} /> {t('doc.cert')}
+        </Link>
+        <Link to={`/document/${ent.application_id}/extract`}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50">
+          <Icon name="file" size={18} /> {t('doc.extract')}
+        </Link>
+      </div>
     </div>
   )
 }

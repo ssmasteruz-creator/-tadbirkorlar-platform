@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { useT } from '../i18n'
 import { analyzeProject, breakEven, wacc, capm, eirr } from '../lib/finance'
+import { api } from '../api'
 import { Card, Field, inputCls, Badge, Button } from './ui'
 import Icon from './Icons'
 
@@ -37,6 +38,56 @@ export default function ProjectCalculator({ compact = false }) {
     [initial, rate, flows]
   )
   const be = useMemo(() => breakEven(Number(fixed), Number(price), Number(variable)), [fixed, price, variable])
+
+  // Сохранение расчётов и история
+  const [title, setTitle] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [savedAt, setSavedAt] = useState(false)
+  const [history, setHistory] = useState([])
+
+  const loadHistory = () => {
+    api.get('/api/calculations').then((d) => setHistory(d.calculations || [])).catch(() => {})
+  }
+  useEffect(() => { if (!compact) loadHistory() }, [compact])
+
+  const save = async () => {
+    setSaving(true)
+    try {
+      await api.post('/api/calculations', {
+        title,
+        inputs: { initial, rate, flows, fixed, price, variable },
+        results: {
+          npv: analysis.metrics.npv.value,
+          irr: analysis.metrics.irr.value,
+          pi: analysis.metrics.pi.value,
+          pp: analysis.metrics.pp.value,
+          dpp: analysis.metrics.dpp.value,
+          roi: analysis.metrics.roi.value,
+          overall: analysis.overall
+        }
+      })
+      setTitle('')
+      setSavedAt(true)
+      setTimeout(() => setSavedAt(false), 2000)
+      loadHistory()
+    } catch { /* игнорируем — демо */ } finally { setSaving(false) }
+  }
+
+  const loadCalc = (c) => {
+    const i = c.inputs || {}
+    if (i.initial != null) setInitial(i.initial)
+    if (i.rate != null) setRate(i.rate)
+    if (Array.isArray(i.flows)) setFlows(i.flows)
+    if (i.fixed != null) setFixed(i.fixed)
+    if (i.price != null) setPrice(i.price)
+    if (i.variable != null) setVariable(i.variable)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const removeCalc = async (id) => {
+    try { await api.del(`/api/calculations/${id}`) } catch { /* ignore */ }
+    loadHistory()
+  }
 
   const setFlow = (i, v) => setFlows((f) => f.map((x, j) => (j === i ? v : x)))
   const setYears = (n) => {
@@ -158,6 +209,43 @@ export default function ProjectCalculator({ compact = false }) {
             )}
           </div>
         </Card>
+
+        {/* Сохранение расчёта и история */}
+        {!compact && (
+          <Card className="p-5 mt-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex-1 min-w-[200px]">
+                <Field label={t('calc.namePh')}>
+                  <input className={inputCls + ' py-1.5'} value={title}
+                    onChange={(e) => setTitle(e.target.value)} placeholder={t('calc.namePh')} />
+                </Field>
+              </div>
+              <Button onClick={save} disabled={saving}>
+                <Icon name="fileEdit" size={18} /> {savedAt ? t('calc.saved') : t('calc.save')}
+              </Button>
+            </div>
+
+            <h4 className="font-semibold text-brand-800 text-sm mt-5 mb-2">{t('calc.history')}</h4>
+            {history.length === 0 ? (
+              <p className="text-sm text-brand-400">{t('calc.historyEmpty')}</p>
+            ) : (
+              <div className="space-y-2">
+                {history.map((c) => (
+                  <div key={c.id} className="flex items-center gap-3 text-sm border border-brand-100 rounded-xl px-3 py-2">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${barOf[c.results?.overall] || 'bg-brand-200'}`} />
+                    <span className="flex-1 truncate text-brand-800 font-medium">{c.title}</span>
+                    <span className="hidden sm:inline text-brand-500 tabular-nums">
+                      NPV {nf.format(c.results?.npv ?? 0)}
+                    </span>
+                    <span className="text-xs text-brand-400">{String(c.created_at).slice(0, 10)}</span>
+                    <button onClick={() => loadCalc(c)} className="text-brand-600 hover:underline">{t('calc.load')}</button>
+                    <button onClick={() => removeCalc(c.id)} className="text-red-500 hover:underline">×</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
 
         {/* Расширенный блок: WACC / CAPM / EIRR */}
         <div className="mt-4 border border-brand-100 rounded-2xl overflow-hidden">

@@ -4,11 +4,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DATA_DIR = path.join(__dirname, '..', 'data')
-const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'app.db')
+// DB_PATH позволяет положить базу на постоянный диск хостинга (Render/Fly).
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'app.db')
 
-// Гарантируем наличие каталога для файла БД.
-fs.mkdirSync(DATA_DIR, { recursive: true })
+// Гарантируем наличие каталога именно для выбранного файла БД.
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
 
 export const db = new DatabaseSync(DB_PATH)
 db.exec('PRAGMA journal_mode = WAL;')
@@ -98,6 +98,16 @@ function migrate() {
       hours     REAL NOT NULL DEFAULT 1
     );
 
+    CREATE TABLE IF NOT EXISTS calculations (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title      TEXT NOT NULL,
+      inputs     TEXT NOT NULL,          -- JSON: initial, rate, cashflows, break-even
+      results    TEXT NOT NULL,          -- JSON: npv, irr, pi, pp, dpp, roi, overall
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_calculations_user ON calculations(user_id);
     CREATE INDEX IF NOT EXISTS idx_applications_user ON applications(user_id);
     CREATE INDEX IF NOT EXISTS idx_services_enterprise ON services(enterprise_id);
     CREATE INDEX IF NOT EXISTS idx_enterprises_app ON enterprises(application_id);
