@@ -38,6 +38,7 @@ export default function Layout({ children }) {
       {(isEntrepreneur || (user && !isGov)) && <NavLink to="/cabinet" className={linkCls}>{t('nav.cabinet')}</NavLink>}
       {user && !isGov && <NavLink to="/calculator" className={linkCls}>{t('nav.calculator')}</NavLink>}
       {isGov && <NavLink to="/dashboard" className={linkCls}>{t('nav.dashboard')}</NavLink>}
+      {isGov && <NavLink to="/agencies" className={linkCls}>{t('nav.agencies')}</NavLink>}
     </>
   )
 

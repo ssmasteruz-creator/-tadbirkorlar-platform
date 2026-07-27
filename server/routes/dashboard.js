@@ -41,6 +41,16 @@ router.get('/', (req, res) => {
   const servicesConnected = svc.connected || 0
   const servicesTotal = svc.total || 0
 
+  // Экономический эффект (оценочные средние по демо-модели).
+  const AVG_JOBS = 4            // рабочих мест на субъект
+  const AVG_TURNOVER_BLN = 0.35 // млрд сум оборота в год на субъект
+  const TAX_RATE = 0.12        // усреднённая налоговая нагрузка
+  const effect = {
+    jobs: totalEnterprises * AVG_JOBS,
+    turnoverBln: Math.round(totalEnterprises * AVG_TURNOVER_BLN),
+    taxesBln: Math.round(totalEnterprises * AVG_TURNOVER_BLN * TAX_RATE * 10) / 10
+  }
+
   // Средний срок регистрации (мин, в демо ~0 дней — регистрация в 1 день).
   const durations = db.prepare(`
     SELECT (julianday(e.registered_at) - julianday(a.created_at)) AS d
@@ -95,6 +105,7 @@ router.get('/', (req, res) => {
     bySector,
     byRegion,
     ratingDist,
+    effect,
     kpi
   })
 })

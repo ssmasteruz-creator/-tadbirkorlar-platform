@@ -6,10 +6,11 @@ import { Card, Spinner, Badge, KpiCard } from '../components/ui'
 import Icon from '../components/Icons'
 
 export default function Cabinet() {
-  const { t } = useT()
+  const { t, tObj } = useT()
   const [loading, setLoading] = useState(true)
   const [ent, setEnt] = useState(null)
   const [scoring, setScoring] = useState(null)
+  const [programs, setPrograms] = useState([])
 
   useEffect(() => {
     (async () => {
@@ -18,8 +19,12 @@ export default function Cabinet() {
         const e = enterprises[0] || null
         setEnt(e)
         if (e) {
-          const { scoring } = await api.get(`/api/ai/scoring/${e.id}`)
+          const [{ scoring }, sup] = await Promise.all([
+            api.get(`/api/ai/scoring/${e.id}`),
+            api.get(`/api/support/${e.id}`).catch(() => ({ programs: [] }))
+          ])
           setScoring(scoring)
+          setPrograms(sup.programs || [])
         }
       } finally {
         setLoading(false)
@@ -69,6 +74,40 @@ export default function Cabinet() {
             <KpiCard icon={<Icon name="star" size={20} />} value={scoring.rating} label={t('cabinet.rating')} tone="green" />
             <KpiCard icon={<Icon name="chart" size={20} />} value={scoring.score} label={t('cabinet.score')} />
             <KpiCard icon={<Icon name="shield" size={20} />} value={scoring.risk_index} label={t('cabinet.risk')} tone="amber" />
+          </div>
+        </div>
+      )}
+
+      {/* Умный подбор господдержки */}
+      {programs.length > 0 && (
+        <div>
+          <h2 className="text-lg font-semibold text-brand-800 mb-3 flex items-center gap-2">
+            <Icon name="gift" size={20} /> {t('sup.title')}
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {programs.slice(0, 6).map((p) => {
+              const tone = p.match >= 75 ? 'emerald' : p.match >= 55 ? 'amber' : 'brand'
+              const bar = { emerald: 'bg-emerald-500', amber: 'bg-amber-500', brand: 'bg-brand-400' }[tone]
+              const txt = { emerald: 'text-emerald-600', amber: 'text-amber-600', brand: 'text-brand-500' }[tone]
+              return (
+                <Card key={p.id} className="p-4 flex flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-50 text-brand-600">{tObj(p.kind)}</span>
+                    <span className={`text-sm font-bold ${txt}`}>{p.match}%</span>
+                  </div>
+                  <div className="mt-2 font-semibold text-brand-800 text-sm">{tObj(p.name)}</div>
+                  <div className="w-full h-1.5 bg-brand-50 rounded-full mt-2 overflow-hidden">
+                    <div className={`h-full ${bar} rounded-full`} style={{ width: `${p.match}%` }} />
+                  </div>
+                  <p className="mt-2 text-xs text-brand-500 leading-snug flex-1">{tObj(p.desc)}</p>
+                  {p.reasons?.[0] && (
+                    <div className="mt-2 text-[11px] text-brand-400 flex items-center gap-1">
+                      <Icon name="badgeCheck" size={12} /> {tObj(p.reasons[0])}
+                    </div>
+                  )}
+                </Card>
+              )
+            })}
           </div>
         </div>
       )}

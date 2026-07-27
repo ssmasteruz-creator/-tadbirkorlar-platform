@@ -3,6 +3,7 @@ import { api } from '../api'
 import { useT, SECTORS } from '../i18n'
 import { Card, Spinner, KpiCard, BarList, AreaChart, Donut } from '../components/ui'
 import Icon from '../components/Icons'
+import RegionMap from '../components/RegionMap'
 
 const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
 const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
@@ -11,6 +12,7 @@ export default function Dashboard() {
   const { t, tObj, lang } = useT()
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
+  const [region, setRegion] = useState(null)
 
   useEffect(() => {
     api.get('/api/dashboard').then(setData).catch(() => {}).finally(() => setLoading(false))
@@ -49,6 +51,21 @@ export default function Dashboard() {
         <KpiCard icon={<Icon name="clock" size={20} />} value={data.summary.avgRegistrationDays <= 1 ? '≤1' : data.summary.avgRegistrationDays} label={t('dash.avgDays')} tone="amber" />
       </div>
 
+      {/* Экономический эффект для государства */}
+      {data.effect && (
+        <Card className="p-6 bg-gradient-to-br from-brand-800 to-brand-600 text-white border-0">
+          <div className="flex items-center gap-2 mb-4">
+            <Icon name="chart" size={20} />
+            <h2 className="font-semibold">{t('dash.effect')}</h2>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <EffectStat value={data.effect.jobs.toLocaleString('ru-RU')} label={t('dash.jobs')} />
+            <EffectStat value={`${data.effect.turnoverBln.toLocaleString('ru-RU')} ${t('dash.bln')}`} label={t('dash.turnover')} />
+            <EffectStat value={`${data.effect.taxesBln.toLocaleString('ru-RU')} ${t('dash.bln')}`} label={t('dash.taxes')} />
+          </div>
+        </Card>
+      )}
+
       {/* Динамика регистраций по месяцам */}
       {monthly.length > 1 && (
         <Card className="p-6">
@@ -81,8 +98,18 @@ export default function Dashboard() {
           ) : <Empty />}
         </Card>
         <Card className="p-6">
-          <h2 className="font-semibold text-brand-800 mb-4">{t('dash.byRegion')}</h2>
-          {data.byRegion.length ? <BarList data={data.byRegion} /> : <Empty />}
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-semibold text-brand-800">{t('dash.map')}</h2>
+            {region && (
+              <span className="text-sm text-brand-600">
+                {region}: <b>{data.byRegion.find((x) => x.key === region)?.value || 0}</b>
+                <button onClick={() => setRegion(null)} className="ml-2 text-brand-400 hover:text-brand-600">✕</button>
+              </span>
+            )}
+          </div>
+          {data.byRegion.length ? (
+            <RegionMap data={data.byRegion} selected={region} onSelect={setRegion} />
+          ) : <Empty />}
         </Card>
         <Card className="p-6">
           <h2 className="font-semibold text-brand-800 mb-4">{t('dash.ratings')}</h2>
@@ -107,4 +134,13 @@ export default function Dashboard() {
 
 function Empty() {
   return <p className="text-sm text-brand-400">—</p>
+}
+
+function EffectStat({ value, label }) {
+  return (
+    <div>
+      <div className="text-2xl sm:text-3xl font-bold">{value}</div>
+      <div className="mt-1 text-xs text-brand-100/80">{label}</div>
+    </div>
+  )
 }

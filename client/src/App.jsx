@@ -9,6 +9,7 @@ import Wizard from './pages/Wizard'
 import Cabinet from './pages/Cabinet'
 import Services from './pages/Services'
 import Dashboard from './pages/Dashboard'
+import Agencies from './pages/Agencies'
 import Calculator from './pages/Calculator'
 import DocumentPage from './pages/Document'
 
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/calculator" element={<Protected><Calculator /></Protected>} />
               <Route path="/document/:appId/:kind" element={<Protected><DocumentPage /></Protected>} />
               <Route path="/dashboard" element={<Protected roles={['gov', 'operator']}><Dashboard /></Protected>} />
+              <Route path="/agencies" element={<Protected roles={['gov', 'operator']}><Agencies /></Protected>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

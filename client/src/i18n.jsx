@@ -183,6 +183,33 @@ const DICT = {
   'dash.kpi': { uz: 'Maqsadli ko‘rsatkichlar', ru: 'Целевые показатели' },
   'dash.before': { uz: 'Ilgari', ru: 'Было' },
   'dash.now': { uz: 'Hozir', ru: 'Стало' },
+  'dash.map': { uz: 'Hududlar xaritasi', ru: 'Карта регионов' },
+  'dash.effect': { uz: 'Iqtisodiy samara', ru: 'Экономический эффект' },
+  'dash.jobs': { uz: 'Ish o‘rinlari (taxminan)', ru: 'Рабочих мест (оценка)' },
+  'dash.taxes': { uz: 'Yillik soliq (taxminan)', ru: 'Налоги в год (оценка)' },
+  'dash.turnover': { uz: 'Yillik aylanma (taxminan)', ru: 'Оборот в год (оценка)' },
+  'dash.bln': { uz: 'mlrd so‘m', ru: 'млрд сум' },
+  'dash.allRegions': { uz: 'Barcha hududlar', ru: 'Все регионы' },
+
+  // Кабинет госоргана — монитор интеграций
+  'nav.agencies': { uz: 'Integratsiya', ru: 'Интеграция' },
+  'ag.title': { uz: 'Idoralararo integratsiya', ru: 'Межведомственная интеграция' },
+  'ag.subtitle': { uz: '13 idora bilan real vaqtda ma’lumot almashinuvi', ru: 'Обмен данными с 13 ведомствами в реальном времени' },
+  'ag.online': { uz: 'Ulangan', ru: 'Онлайн' },
+  'ag.exchanges': { uz: 'Bugungi almashinuvlar', ru: 'Обменов сегодня' },
+  'ag.autoShare': { uz: 'Avtomatik almashinuv', ru: 'Автообмен' },
+  'ag.status.online': { uz: 'Ishlamoqda', ru: 'Работает' },
+  'ag.status.degraded': { uz: 'Sekin', ru: 'Замедлен' },
+  'ag.response': { uz: 'javob', ru: 'ответ' },
+  'ag.queue': { uz: 'navbat', ru: 'очередь' },
+  'ag.reqToday': { uz: 'so‘rov/kun', ru: 'запр./день' },
+  'ag.feed': { uz: 'Ma’lumot almashinuvi jonli lentasi', ru: 'Живая лента обмена данными' },
+
+  // Подбор господдержки
+  'sup.title': { uz: 'Sizga mos davlat yordami', ru: 'Подходящая вам господдержка' },
+  'sup.match': { uz: 'moslik', ru: 'соответствие' },
+  'sup.apply': { uz: 'Ariza berish', ru: 'Подать заявку' },
+  'sup.empty': { uz: 'Hozircha mos dastur topilmadi', ru: 'Подходящих программ пока не найдено' },
 
   'tour.start': { uz: 'Demo: avtomatik ko‘rsatish', ru: 'Демо: показать автоматически' },
   'tour.running': { uz: 'Ko‘rsatilmoqda…', ru: 'Идёт показ…' },
