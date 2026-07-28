@@ -103,6 +103,56 @@ Hudud / Регион: ${region || 'не указан'}
   }
 }
 
+// --- Генерация бизнес-плана ---
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'array', items: { type: 'string' } },
+    market: { type: 'array', items: { type: 'string' } },
+    model: { type: 'array', items: { type: 'string' } },
+    finance: { type: 'array', items: { type: 'string' } },
+    risks: { type: 'array', items: { type: 'string' } },
+    year_plan: { type: 'array', items: { type: 'string' } }
+  },
+  required: ['summary', 'market', 'model', 'finance', 'risks', 'year_plan'],
+  additionalProperties: false
+}
+
+const PLAN_SYSTEM = `Вы — бизнес-помощник платформы «Единый помощник» (Узбекистан).
+Составьте краткий, но конкретный бизнес-план для начинающего предпринимателя.
+
+Разделы (каждый — 2–4 коротких пункта, простыми словами, без канцелярита):
+- summary: суть бизнеса, форма (YaTT/MChJ), налоговый режим, стартовый капитал.
+- market: спрос, клиенты, конкуренты в Узбекистане.
+- model: как зарабатывает — товары/услуги, каналы продаж, цена.
+- finance: доходы, расходы, окупаемость (используйте переданные цифры, если есть).
+- risks: 2–3 реальных риска и как их снизить.
+- year_plan: 4–6 шагов на первый год по месяцам/кварталам.
+
+Реалии Узбекистана: сумы, IT-парк, налог с оборота 4%, экспорт 0% НДС.
+Пишите на языке, который просят (uz — узбекская латиница, ru — русский). Пункты — короткие.`
+
+// Генерация бизнес-плана через Claude. finance — необязательные цифры калькулятора.
+export async function businessPlanAI({ idea, sector, region, lang = 'ru', finance = null }) {
+  const fin = finance
+    ? `Цифры проекта: стартовые вложения ${finance.initial}, NPV ${finance.npv}, окупаемость ${finance.payback} лет, ROI ${finance.roi}%.`
+    : 'Точных цифр нет — дайте ориентировочную оценку.'
+  const res = await getClient().messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    thinking: { type: 'adaptive' },
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
+    system: PLAN_SYSTEM,
+    messages: [{
+      role: 'user',
+      content: `[til/язык: ${lang}] Biznes g'oyasi / Идея: ${idea}\nSoha/Сектор: ${sector}\nHudud/Регион: ${region}\n${fin}\n\nВерните JSON по схеме.`
+    }]
+  })
+  const text = res.content.find((b) => b.type === 'text')?.text || '{}'
+  const p = JSON.parse(text)
+  return { ...p, source: 'claude' }
+}
+
 const CHAT_SYSTEM = `Siz "Yagona ko'makchi" platformasining yordamchisisiz — O'zbekistondagi tadbirkorlar uchun.
 Вы — помощник платформы «Единый помощник» для предпринимателей Узбекистана.
 

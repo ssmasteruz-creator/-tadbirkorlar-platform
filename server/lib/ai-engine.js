@@ -95,6 +95,55 @@ const REPLIES = {
   }
 }
 
+// Шаблонный бизнес-план (fallback без Claude). lang: 'uz' | 'ru'.
+const SECTOR_MARKET = {
+  it: { uz: 'IT xizmatlariga talab yuqori, IT-park imtiyozlari mavjud.', ru: 'Высокий спрос на IT-услуги, есть льготы IT-парка.' },
+  retail: { uz: 'Savdo — barqaror soha, joylashuv muhim.', ru: 'Торговля — стабильная сфера, важна локация.' },
+  agro: { uz: 'Qishloq xo‘jaligiga davlat subsidiyalari bor.', ru: 'В сельском хозяйстве есть госсубсидии.' },
+  food: { uz: 'Umumiy ovqatlanishga talab shaharlarda o‘smoqda.', ru: 'Спрос на общепит растёт в городах.' },
+  manufacturing: { uz: 'Ishlab chiqarish importni almashtirishga yo‘naltirilgan.', ru: 'Производство ориентировано на импортозамещение.' },
+  export: { uz: 'Eksportda QQS 0% va bojxona yengilliklari.', ru: 'При экспорте НДС 0% и таможенные льготы.' },
+  services: { uz: 'Xizmatlar sohasi past kirish to‘sig‘iga ega.', ru: 'Сфера услуг имеет низкий порог входа.' },
+  construction: { uz: 'Qurilishga talab urbanizatsiya bilan o‘smoqda.', ru: 'Спрос на строительство растёт с урбанизацией.' }
+}
+
+export function businessPlanRules({ idea = '', sector = 'services', lang = 'ru', finance = null }) {
+  const L = (uz, ru) => (lang === 'uz' ? uz : ru)
+  const market = SECTOR_MARKET[sector] || SECTOR_MARKET.services
+  const tax = (TAX_REGIME[sector] || TAX_REGIME.services)
+  const plan = {
+    summary: [
+      L(`G‘oya: ${idea}`, `Идея: ${idea}`),
+      L('Tashkiliy shakl: MChJ yoki YaTT.', 'Форма: ООО (MChJ) или ИП.'),
+      L(`Soliq: ${tax.uz}`, `Налог: ${tax.ru}`)
+    ],
+    market: [L(market.uz, market.ru), L('Mijozlar: mahalliy aholi va bizneslar.', 'Клиенты: местное население и бизнес.')],
+    model: [
+      L('Daromad: mahsulot yoki xizmatni sotishdan.', 'Доход: от продажи товара или услуги.'),
+      L('Kanallar: onlayn va an’anaviy savdo.', 'Каналы: онлайн и традиционные продажи.')
+    ],
+    finance: finance
+      ? [
+        L(`Boshlang‘ich sarmoya: ${finance.initial}`, `Стартовые вложения: ${finance.initial}`),
+        L(`Qoplanish muddati: ~${finance.payback} yil`, `Срок окупаемости: ~${finance.payback} лет`),
+        L(`ROI: ${finance.roi}%`, `ROI: ${finance.roi}%`)
+      ]
+      : [L('Kalkulyator orqali aniq hisob-kitob qiling.', 'Точный расчёт сделайте через калькулятор.')],
+    risks: [
+      L('Raqobat — sifat va servis bilan farqlaning.', 'Конкуренция — отличайтесь качеством и сервисом.'),
+      L('Moliyaviy risk — zaxira jamg‘arma yig‘ing.', 'Финансовый риск — держите резерв.')
+    ],
+    year_plan: [
+      L('1-chorak: ro‘yxatdan o‘tish, joy va uskuna.', '1 квартал: регистрация, помещение и оборудование.'),
+      L('2-chorak: mijozlarni jalb qilish, marketing.', '2 квартал: привлечение клиентов, маркетинг.'),
+      L('3-chorak: sotuvni kengaytirish.', '3 квартал: расширение продаж.'),
+      L('4-chorak: foydani baholash va rejalashtirish.', '4 квартал: оценка прибыли и планирование.')
+    ],
+    source: 'rules'
+  }
+  return plan
+}
+
 export function chat(message = '', lang = 'ru') {
   const t = String(message).toLowerCase()
   let intent = 'default'

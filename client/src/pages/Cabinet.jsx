@@ -12,6 +12,8 @@ export default function Cabinet() {
   const [scoring, setScoring] = useState(null)
   const [programs, setPrograms] = useState([])
   const [steps, setSteps] = useState([])
+  const [benchmark, setBenchmark] = useState(null)
+  const [calendar, setCalendar] = useState(null)
 
   useEffect(() => {
     (async () => {
@@ -20,14 +22,18 @@ export default function Cabinet() {
         const e = enterprises[0] || null
         setEnt(e)
         if (e) {
-          const [{ scoring }, sup, adv] = await Promise.all([
+          const [{ scoring }, sup, adv, bm, cal] = await Promise.all([
             api.get(`/api/ai/scoring/${e.id}`),
             api.get(`/api/support/${e.id}`).catch(() => ({ programs: [] })),
-            api.get(`/api/adviser/${e.id}`).catch(() => ({ steps: [] }))
+            api.get(`/api/adviser/${e.id}`).catch(() => ({ steps: [] })),
+            api.get(`/api/benchmark/${e.id}`).catch(() => null),
+            api.get(`/api/calendar/${e.id}`).catch(() => null)
           ])
           setScoring(scoring)
           setPrograms(sup.programs || [])
           setSteps(adv.steps || [])
+          setBenchmark(bm)
+          setCalendar(cal)
         }
       } finally {
         setLoading(false)
@@ -115,6 +121,31 @@ export default function Cabinet() {
         </div>
       )}
 
+      {/* Бенчмарк отрасли */}
+      {benchmark && benchmark.count > 1 && (
+        <Card className="p-6">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h2 className="text-lg font-semibold text-brand-800 flex items-center gap-2">
+              <Icon name="chart" size={20} /> {t('bm.title')}
+            </h2>
+            <Badge tone={benchmark.aboveAvg ? 'green' : 'amber'}>
+              {t('bm.top')}: {benchmark.topPercent}%
+            </Badge>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-6">
+            {/* Оценка */}
+            <BenchBar label={t('bm.score')} you={benchmark.you.score} avg={benchmark.avg.score}
+              max={900} tt={t} above={benchmark.aboveAvg} />
+            {/* Услуги */}
+            <BenchBar label={t('bm.connected')} you={benchmark.you.connected} avg={benchmark.avg.connected}
+              max={10} tt={t} above={benchmark.you.connected >= benchmark.avg.connected} />
+          </div>
+          <p className="mt-3 text-xs text-brand-400">
+            {benchmark.count} {t('bm.count')} · {benchmark.aboveAvg ? t('bm.aboveAvg') : t('bm.belowAvg')}
+          </p>
+        </Card>
+      )}
+
       {/* Умный подбор господдержки */}
       {programs.length > 0 && (
         <div>
@@ -149,7 +180,57 @@ export default function Cabinet() {
         </div>
       )}
 
+      {/* Календарь обязательств + уведомления */}
+      {calendar && (
+        <div className="grid md:grid-cols-2 gap-6">
+          <Card className="p-6">
+            <h2 className="text-lg font-semibold text-brand-800 flex items-center gap-2 mb-4">
+              <Icon name="clock" size={20} /> {t('cal.title')}
+            </h2>
+            <div className="space-y-2">
+              {calendar.deadlines.map((d, i) => {
+                const tone = d.daysLeft <= 7 ? 'red' : d.daysLeft <= 21 ? 'amber' : 'brand'
+                const dot = { red: 'bg-red-500', amber: 'bg-amber-500', brand: 'bg-brand-400' }[tone]
+                const txt = { red: 'text-red-600', amber: 'text-amber-600', brand: 'text-brand-500' }[tone]
+                return (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-brand-100">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-brand-800">{tObj(d.title)}</div>
+                      <div className="text-xs text-brand-400">{t('cal.due')}: {d.date}</div>
+                    </div>
+                    <span className={`text-sm font-bold shrink-0 ${txt}`}>{d.daysLeft} {t('cal.daysLeft')}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-lg font-semibold text-brand-800 flex items-center gap-2 mb-4">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> {t('cal.notif')}
+            </h2>
+            <div className="space-y-2">
+              {calendar.notifications.map((n, i) => (
+                <div key={i} className="flex items-start gap-3 p-3 rounded-xl hover:bg-brand-50/50 transition">
+                  <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 grid place-items-center shrink-0">
+                    <Icon name={n.icon} size={16} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-brand-800">{tObj(n.title)}</div>
+                    <div className="text-xs text-brand-500">{tObj(n.desc)}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
+        <Link to={`/business-plan/${ent.id}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700">
+          <Icon name="cpu" size={18} /> {t('plan.cabinet')}
+        </Link>
         <Link to="/services" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100">
           {t('services.title')} →
         </Link>
@@ -171,6 +252,32 @@ function Row({ label, value }) {
     <div className="flex justify-between gap-3">
       <span className="text-brand-500">{label}</span>
       <span className="font-mono text-brand-800 truncate">{value}</span>
+    </div>
+  )
+}
+
+// Сравнительные полосы: «Вы» против «Среднее по отрасли».
+function BenchBar({ label, you, avg, max, tt, above }) {
+  const pct = (v) => `${Math.min(100, Math.max(3, (v / max) * 100))}%`
+  return (
+    <div>
+      <div className="text-sm font-medium text-brand-700 mb-2">{label}</div>
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="w-24 shrink-0 text-xs text-brand-500">{tt('bm.you')}</span>
+          <div className="flex-1 bg-brand-50 rounded-full h-5 overflow-hidden">
+            <div className={`h-full rounded-full ${above ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: pct(you) }} />
+          </div>
+          <span className="w-10 text-right text-sm font-bold text-brand-800">{you}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-24 shrink-0 text-xs text-brand-400">{tt('bm.avg')}</span>
+          <div className="flex-1 bg-brand-50 rounded-full h-5 overflow-hidden">
+            <div className="h-full rounded-full bg-brand-300" style={{ width: pct(avg) }} />
+          </div>
+          <span className="w-10 text-right text-sm font-medium text-brand-500">{avg}</span>
+        </div>
+      </div>
     </div>
   )
 }

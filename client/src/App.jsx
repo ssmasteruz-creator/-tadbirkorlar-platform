@@ -13,6 +13,7 @@ import Agencies from './pages/Agencies'
 import Calculator from './pages/Calculator'
 import About from './pages/About'
 import Registry from './pages/Registry'
+import BusinessPlan from './pages/BusinessPlan'
 import DocumentPage from './pages/Document'
 
 // Защищённый маршрут: требует авторизацию (и опционально роли).
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/cabinet" element={<Protected><Cabinet /></Protected>} />
               <Route path="/services" element={<Protected><Services /></Protected>} />
               <Route path="/calculator" element={<Protected><Calculator /></Protected>} />
+              <Route path="/business-plan/:enterpriseId" element={<Protected><BusinessPlan /></Protected>} />
               <Route path="/document/:appId/:kind" element={<Protected><DocumentPage /></Protected>} />
               <Route path="/dashboard" element={<Protected roles={['gov', 'operator']}><Dashboard /></Protected>} />
               <Route path="/agencies" element={<Protected roles={['gov', 'operator']}><Agencies /></Protected>} />

@@ -52,6 +52,35 @@ const DICT = {
   'adv.type.license': { uz: 'Litsenziya', ru: 'Лицензия' },
   'adv.type.action': { uz: 'Harakat', ru: 'Действие' },
 
+  // AI бизнес-план
+  'plan.title': { uz: 'Biznes-reja', ru: 'Бизнес-план' },
+  'plan.cabinet': { uz: 'AI biznes-reja', ru: 'AI бизнес-план' },
+  'plan.generating': { uz: 'Biznes-reja tayyorlanmoqda…', ru: 'Готовим бизнес-план…' },
+  'plan.byRules': { uz: 'Namuna asosida', ru: 'На основе шаблона' },
+  'plan.s.summary': { uz: 'Loyiha mohiyati', ru: 'Суть проекта' },
+  'plan.s.market': { uz: 'Bozor tahlili', ru: 'Анализ рынка' },
+  'plan.s.model': { uz: 'Biznes model', ru: 'Бизнес-модель' },
+  'plan.s.finance': { uz: 'Moliyaviy reja', ru: 'Финансовый план' },
+  'plan.s.risks': { uz: 'Risklar va choralar', ru: 'Риски и меры' },
+  'plan.s.year': { uz: 'Birinchi yil rejasi', ru: 'План на первый год' },
+
+  // Бенчмарк отрасли
+  'bm.title': { uz: 'Sohangizdagi o‘rningiz', ru: 'Ваше место в отрасли' },
+  'bm.top': { uz: 'Sohada eng yaxshi', ru: 'Лучшие в отрасли' },
+  'bm.you': { uz: 'Siz', ru: 'Вы' },
+  'bm.avg': { uz: 'Soha o‘rtachasi', ru: 'Среднее по отрасли' },
+  'bm.score': { uz: 'Baho', ru: 'Оценка' },
+  'bm.connected': { uz: 'Ulangan xizmatlar', ru: 'Подключено услуг' },
+  'bm.aboveAvg': { uz: 'O‘rtachadan yuqori', ru: 'Выше среднего' },
+  'bm.belowAvg': { uz: 'O‘rtachadan past', ru: 'Ниже среднего' },
+  'bm.count': { uz: 'sohada', ru: 'в отрасли' },
+
+  // Календарь и уведомления
+  'cal.title': { uz: 'Yaqin muddatlar', ru: 'Ближайшие сроки' },
+  'cal.notif': { uz: 'Bildirishnomalar', ru: 'Уведомления' },
+  'cal.daysLeft': { uz: 'kun qoldi', ru: 'дн. осталось' },
+  'cal.due': { uz: 'muddat', ru: 'срок' },
+
   'about.hero': { uz: 'Yagona ko‘makchi — tadbirkor uchun raqamli davlat', ru: 'Единый помощник — цифровое государство для предпринимателя' },
   'about.lead': {
     uz: 'Idoralarni bir platformaga birlashtiramiz: fuqaro biznesni bir kunda, bir joyda ochadi. Davlat organlari orasidagi ma’lumot almashinuvi to‘liq avtomatik.',
