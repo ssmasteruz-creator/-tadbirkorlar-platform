@@ -112,6 +112,13 @@ function migrate() {
     CREATE INDEX IF NOT EXISTS idx_services_enterprise ON services(enterprise_id);
     CREATE INDEX IF NOT EXISTS idx_enterprises_app ON enterprises(application_id);
   `)
+
+  // Привязка пользователя-гоС к конкретному ведомству (код из agencies.js).
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN agency TEXT')
+  } catch {
+    /* колонка уже есть */
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -140,11 +147,13 @@ const MODULES = [
   ['M20', 'Davlat dasturlari va subsidiyalar', 'Государственные программы и субсидии', 1.5]
 ]
 
-// Демо-пользователи для входа через mock OneID
+// Демо-пользователи: [pinfl, ФИО, роль, ведомство|null]
 const DEMO_USERS = [
-  ['30112199010011', 'Alisher Karimov', 'citizen'],
-  ['30101198005015', 'Operator Aministratori', 'operator'],
-  ['30101199007022', 'Gov Nazoratchi', 'gov']
+  ['30112199010011', 'Alisher Karimov', 'citizen', null],
+  ['30101198005015', 'Operator Aministratori', 'operator', null],
+  ['30101199007022', 'Gov Nazoratchi', 'gov', null],
+  ['30101199007033', 'Soliq qo‘mitasi vakili', 'gov', 'tax'],
+  ['30101199007044', 'Adliya vazirligi vakili', 'gov', 'justice']
 ]
 
 function seed() {
@@ -154,7 +163,7 @@ function seed() {
   for (const m of MODULES) insModule.run(...m)
 
   const insUser = db.prepare(
-    `INSERT OR IGNORE INTO users (pinfl, full_name, role) VALUES (?, ?, ?)`
+    `INSERT OR IGNORE INTO users (pinfl, full_name, role, agency) VALUES (?, ?, ?, ?)`
   )
   for (const u of DEMO_USERS) insUser.run(...u)
 }

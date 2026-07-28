@@ -7,16 +7,19 @@ import Stepper from '../components/Stepper'
 import Qr from '../components/Qr'
 import Icon from '../components/Icons'
 import ProjectCalculator from '../components/ProjectCalculator'
+import { MODULE_CONTENT } from '../lib/module-content'
 
 const STEP_KEYS = ['wizard.s1', 'wizard.s2', 'wizard.s3', 'wizard.s4', 'wizard.s5', 'wizard.s6']
 
 export default function Wizard() {
   const { t, tObj, lang } = useT()
+  const tArr = (obj) => (obj ? (lang === 'uz' ? obj.uz : obj.ru) : [])
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
   const [showCalc, setShowCalc] = useState(false)
+  const [openModule, setOpenModule] = useState(null)
 
   const [appId, setAppId] = useState(null)
   const [form, setForm] = useState({ business_idea: '', region: REGIONS[0], sector: 'it' })
@@ -243,14 +246,33 @@ export default function Wizard() {
         {!busy && step === 2 && (
           <div className="space-y-4">
             <p className="text-brand-600">{t('step3.desc')} · {modules.length} {t('step3.hours') === 'ч' ? 'модулей' : 'modul'}</p>
-            <div className="grid sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
-              {modules.map((m) => (
-                <div key={m.id} className="flex items-center gap-2 text-sm rounded-lg border border-brand-100 px-3 py-2">
-                  <span className="text-emerald-500">✓</span>
-                  <span className="text-brand-700">{tObj({ uz: m.title_uz, ru: m.title_ru })}</span>
-                  <span className="ml-auto text-xs text-brand-400">{m.hours} {t('step3.hours')}</span>
-                </div>
-              ))}
+            <div className="grid sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1">
+              {modules.map((m) => {
+                const lesson = MODULE_CONTENT[m.code]
+                const open = openModule === m.id
+                return (
+                  <div key={m.id} className="rounded-lg border border-brand-100 overflow-hidden h-fit">
+                    <button
+                      onClick={() => setOpenModule(open ? null : m.id)}
+                      className="w-full flex items-center gap-2 text-sm px-3 py-2 hover:bg-brand-50 text-left"
+                    >
+                      <span className="text-emerald-500">✓</span>
+                      <span className="text-brand-700">{tObj({ uz: m.title_uz, ru: m.title_ru })}</span>
+                      <span className="ml-auto text-xs text-brand-400">{m.hours} {t('step3.hours')}</span>
+                      {lesson && <Icon name="chevron" size={13} className={`text-brand-300 transition-transform ${open ? 'rotate-90' : ''}`} />}
+                    </button>
+                    {open && lesson && (
+                      <ul className="px-4 pb-3 pt-1 space-y-1 bg-brand-50/50">
+                        {tArr(lesson).map((b, i) => (
+                          <li key={i} className="text-xs text-brand-600 flex gap-1.5">
+                            <span className="text-brand-400">•</span>{b}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })}
             </div>
             <Button onClick={completeTraining}>{t('step3.complete')} →</Button>
           </div>

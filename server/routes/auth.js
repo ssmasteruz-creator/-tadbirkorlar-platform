@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { db } from '../db.js'
-import { signToken, setAuthCookie, clearAuthCookie, requireAuth, apiError } from '../auth.js'
+import { signToken, setAuthCookie, clearAuthCookie, optionalUser, apiError } from '../auth.js'
 
 const router = Router()
 
@@ -16,7 +16,7 @@ router.post('/login', (req, res) => {
       'ПИНФЛ должен состоять из 14 цифр')
   }
 
-  let user = db.prepare('SELECT id, pinfl, full_name, role FROM users WHERE pinfl = ?').get(pinfl)
+  let user = db.prepare('SELECT id, pinfl, full_name, role, agency FROM users WHERE pinfl = ?').get(pinfl)
 
   if (!user) {
     if (!fullName) {
@@ -33,14 +33,13 @@ router.post('/login', (req, res) => {
   res.json({ user })
 })
 
-// GET /api/auth/me — текущий пользователь.
-router.get('/me', requireAuth, (req, res) => {
-  const user = db.prepare('SELECT id, pinfl, full_name, role FROM users WHERE id = ?')
-    .get(req.user.id)
-  if (!user) {
-    return apiError(res, 404, 'NO_USER', 'Foydalanuvchi topilmadi', 'Пользователь не найден')
-  }
-  res.json({ user })
+// GET /api/auth/me — текущий пользователь (или null, без ошибки в консоли).
+router.get('/me', (req, res) => {
+  const claims = optionalUser(req)
+  if (!claims) return res.json({ user: null })
+  const user = db.prepare('SELECT id, pinfl, full_name, role, agency FROM users WHERE id = ?')
+    .get(claims.id)
+  res.json({ user: user || null })
 })
 
 // POST /api/auth/logout

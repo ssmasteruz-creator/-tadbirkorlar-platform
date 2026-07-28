@@ -1,0 +1,13 @@
+{
+  "name": "Yagona ko‘makchi",
+  "short_name": "Ko‘makchi",
+  "description": "Единая цифровая платформа предпринимательства",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1626",
+  "theme_color": "#1f4c93",
+  "lang": "uz",
+  "icons": [
+    { "src": "/emblem.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -54,10 +54,11 @@ export default function RegionMap({ data, selected, onSelect }) {
                 ${active ? 'ring-2 ring-brand-700 ring-offset-1' : 'hover:brightness-95'}`}
               style={{ gridColumn: pos.c + 1, gridRow: pos.r + 1, background: bg }}
             >
-              <span className={`text-[9px] leading-tight font-medium ${light ? 'text-white/90' : 'text-brand-700'}`}>
+              <span className="text-[9px] leading-tight font-medium"
+                style={{ color: light ? 'rgba(255,255,255,0.9)' : '#173257' }}>
                 {pos.short}
               </span>
-              <span className={`text-sm font-bold ${light ? 'text-white' : 'text-brand-800'}`}>{value}</span>
+              <span className="text-sm font-bold" style={{ color: light ? '#fff' : '#173257' }}>{value}</span>
             </button>
           )
         })}

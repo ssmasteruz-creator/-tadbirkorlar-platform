@@ -7,7 +7,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000 // 7 дней
 
 export function signToken(user) {
   return jwt.sign(
-    { id: user.id, pinfl: user.pinfl, full_name: user.full_name, role: user.role },
+    { id: user.id, pinfl: user.pinfl, full_name: user.full_name, role: user.role, agency: user.agency || null },
     JWT_SECRET,
     { expiresIn: '7d' }
   )
@@ -43,6 +43,17 @@ export function requireAuth(req, res, next) {
     next()
   } catch {
     return apiError(res, 401, 'BAD_TOKEN', 'Sessiya muddati tugagan', 'Сессия недействительна или истекла')
+  }
+}
+
+// Возвращает данные пользователя из cookie или null (без ошибки).
+export function optionalUser(req) {
+  const token = req.cookies?.[COOKIE_NAME]
+  if (!token) return null
+  try {
+    return jwt.verify(token, JWT_SECRET)
+  } catch {
+    return null
   }
 }
 

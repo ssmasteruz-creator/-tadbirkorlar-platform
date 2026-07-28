@@ -6,9 +6,10 @@ import { Card, Button, Field, inputCls } from '../components/ui'
 import Emblem from '../components/Emblem'
 
 const DEMO = [
-  { pinfl: '30112199010011', name: 'Alisher Karimov', role: 'citizen' },
-  { pinfl: '30101198005015', name: 'Operator', role: 'operator' },
-  { pinfl: '30101199007022', name: 'Gov', role: 'gov' }
+  { pinfl: '30112199010011', name: 'Alisher Karimov', label: { uz: 'Fuqaro', ru: 'Гражданин' } },
+  { pinfl: '30101198005015', name: 'Operator', label: { uz: 'Operator', ru: 'Оператор' } },
+  { pinfl: '30101199007022', name: 'Gov', label: { uz: 'Nazoratchi', ru: 'Надзор' } },
+  { pinfl: '30101199007033', name: 'Soliq', label: { uz: 'Soliq qo‘mitasi', ru: 'Налоговый комитет' } }
 ]
 
 export default function Login() {
@@ -23,12 +24,11 @@ export default function Login() {
 
   const dest = location.state?.from || '/register'
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const doLogin = async (p, n) => {
     setErr(null)
     setBusy(true)
     try {
-      const user = await login(pinfl, name)
+      const user = await login(p, n)
       navigate(['gov', 'operator'].includes(user.role) ? '/dashboard' : dest)
     } catch (e2) {
       setErr(tObj({ uz: e2.message_uz, ru: e2.message_ru }) || 'Error')
@@ -36,6 +36,7 @@ export default function Login() {
       setBusy(false)
     }
   }
+  const submit = (e) => { e.preventDefault(); doLogin(pinfl, name) }
 
   return (
     <div className="max-w-md mx-auto">
@@ -73,10 +74,11 @@ export default function Login() {
             {DEMO.map((d) => (
               <button
                 key={d.pinfl}
-                onClick={() => { setPinfl(d.pinfl); setName(d.name) }}
-                className="text-xs px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100"
+                onClick={() => doLogin(d.pinfl, d.name)}
+                disabled={busy}
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 disabled:opacity-50"
               >
-                {d.role}
+                {tObj(d.label)}
               </button>
             ))}
           </div>

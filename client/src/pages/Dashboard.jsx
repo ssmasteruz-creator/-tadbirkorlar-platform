@@ -4,6 +4,7 @@ import { useT, SECTORS } from '../i18n'
 import { Card, Spinner, KpiCard, BarList, AreaChart, Donut } from '../components/ui'
 import Icon from '../components/Icons'
 import RegionMap from '../components/RegionMap'
+import Emblem from '../components/Emblem'
 
 const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
 const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
@@ -33,15 +34,34 @@ export default function Dashboard() {
   }
   const monthly = data.monthly || []
 
+  const today = new Date().toLocaleDateString(lang === 'uz' ? 'uz-UZ' : 'ru-RU',
+    { day: '2-digit', month: 'long', year: 'numeric' })
+
   return (
     <div className="space-y-8">
+      {/* Шапка только для печати (PDF-отчёт) */}
+      <div className="hidden print:flex items-center gap-3 border-b border-brand-200 pb-3 mb-2">
+        <Emblem size={44} />
+        <div>
+          <div className="text-xs uppercase tracking-wider text-brand-400">{t('app.country')} · {t('app.operator')}</div>
+          <div className="font-bold text-brand-800">{t('app.short')} — {t('dash.report')}</div>
+          <div className="text-xs text-brand-500">{today}</div>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-bold text-brand-800">{t('dash.title')}</h1>
-        {data.summary.topSector && (
-          <span className="text-sm text-brand-500">
-            {t('dash.topSector')}: <b className="text-brand-700">{sectorLabel(data.summary.topSector)}</b>
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {data.summary.topSector && (
+            <span className="text-sm text-brand-500">
+              {t('dash.topSector')}: <b className="text-brand-700">{sectorLabel(data.summary.topSector)}</b>
+            </span>
+          )}
+          <button onClick={() => window.print()}
+            className="print:hidden inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100">
+            <Icon name="file" size={16} /> {t('dash.report')}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

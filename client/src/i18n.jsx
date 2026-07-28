@@ -18,6 +18,38 @@ const DICT = {
   'nav.login': { uz: 'Kirish', ru: 'Вход' },
   'nav.logout': { uz: 'Chiqish', ru: 'Выход' },
   'nav.calculator': { uz: 'Hisob-kitob', ru: 'Расчёт проекта' },
+  'nav.about': { uz: 'Loyiha haqida', ru: 'О проекте' },
+
+  'about.hero': { uz: 'Yagona ko‘makchi — tadbirkor uchun raqamli davlat', ru: 'Единый помощник — цифровое государство для предпринимателя' },
+  'about.lead': {
+    uz: 'Idoralarni bir platformaga birlashtiramiz: fuqaro biznesni bir kunda, bir joyda ochadi. Davlat organlari orasidagi ma’lumot almashinuvi to‘liq avtomatik.',
+    ru: 'Объединяем ведомства в одну платформу: гражданин открывает бизнес за один день в одном месте. Обмен данными между госорганами полностью автоматический.'
+  },
+  'about.problem.t': { uz: 'Muammo', ru: 'Проблема' },
+  'about.problem.d': {
+    uz: 'Bugun tadbirkor 10–15 idoraga alohida murojaat qiladi, bir xil hujjatni qayta-qayta topshiradi, rux­satnomalarni haftalab kutadi. Bu vaqt va pul.',
+    ru: 'Сегодня предприниматель обращается в 10–15 ведомств по отдельности, повторно подаёт одни и те же документы, неделями ждёт разрешений. Это время и деньги.'
+  },
+  'about.solution.t': { uz: 'Yechim', ru: 'Решение' },
+  'about.solution.d': {
+    uz: 'Yagona raqamli platforma: bir marta ma’lumot, avtomatik ro‘yxatga olish, proaktiv xizmatlar va sun’iy intellekt yordami.',
+    ru: 'Единая цифровая платформа: данные однократно, автоматическая регистрация, проактивные услуги и помощь искусственного интеллекта.'
+  },
+  'about.kpi.t': { uz: 'Kutilayotgan natija', ru: 'Ожидаемый результат' },
+  'about.k1.b': { uz: '10–15 kun', ru: '10–15 дней' }, 'about.k1.a': { uz: '1 kun', ru: '1 день' }, 'about.k1.l': { uz: 'Biznes ochish muddati', ru: 'Срок открытия бизнеса' },
+  'about.k2.b': { uz: '10–15', ru: '10–15' }, 'about.k2.a': { uz: '1', ru: '1' }, 'about.k2.l': { uz: 'Murojaatlar soni', ru: 'Число обращений' },
+  'about.k3.b': { uz: 'reaktiv', ru: 'реактивные' }, 'about.k3.a': { uz: 'proaktiv', ru: 'проактивные' }, 'about.k3.l': { uz: 'Davlat xizmatlari', ru: 'Госуслуги' },
+  'about.k4.b': { uz: 'cheklangan', ru: 'ограниченный' }, 'about.k4.a': { uz: '100%', ru: '100%' }, 'about.k4.l': { uz: 'Avtomatik almashinuv', ru: 'Автообмен данными' },
+  'about.how.t': { uz: 'Qanday ishlaydi', ru: 'Как это работает' },
+  'about.feat.t': { uz: 'Platforma imkoniyatlari', ru: 'Возможности платформы' },
+  'about.f1': { uz: 'AI biznes yordamchisi va tahlil', ru: 'AI-помощник и анализ бизнеса' },
+  'about.f2': { uz: '13 idora bilan avtomatik integratsiya', ru: 'Автоинтеграция с 13 ведомствами' },
+  'about.f3': { uz: 'Loyiha kalkulyatori (10 ko‘rsatkich)', ru: 'Калькулятор проекта (10 показателей)' },
+  'about.f4': { uz: 'Proaktiv davlat xizmatlari', ru: 'Проактивные госуслуги' },
+  'about.f5': { uz: 'Davlat yordamini aqlli tanlash', ru: 'Умный подбор господдержки' },
+  'about.f6': { uz: 'Real vaqtli boshqaruv paneli', ru: 'Панель управления в реальном времени' },
+  'about.arch.t': { uz: 'Arxitektura', ru: 'Архитектура' },
+  'about.cta': { uz: 'Platformani sinab ko‘rish', ru: 'Попробовать платформу' },
 
   'calc.title': { uz: 'Loyihangizni hisoblab ko‘ring', ru: 'Рассчитайте свой проект' },
   'calc.subtitle': { uz: 'Foyda bo‘ladimi va pul qachon qaytadi — tushunarli qilib ko‘rsatamiz', ru: 'Будет ли прибыль и когда вернутся деньги — покажем понятно' },
@@ -190,6 +222,7 @@ const DICT = {
   'dash.turnover': { uz: 'Yillik aylanma (taxminan)', ru: 'Оборот в год (оценка)' },
   'dash.bln': { uz: 'mlrd so‘m', ru: 'млрд сум' },
   'dash.allRegions': { uz: 'Barcha hududlar', ru: 'Все регионы' },
+  'dash.report': { uz: 'Hisobot (PDF)', ru: 'Отчёт (PDF)' },
 
   // Кабинет госоргана — монитор интеграций
   'nav.agencies': { uz: 'Integratsiya', ru: 'Интеграция' },
@@ -204,6 +237,7 @@ const DICT = {
   'ag.queue': { uz: 'navbat', ru: 'очередь' },
   'ag.reqToday': { uz: 'so‘rov/kun', ru: 'запр./день' },
   'ag.feed': { uz: 'Ma’lumot almashinuvi jonli lentasi', ru: 'Живая лента обмена данными' },
+  'ag.loggedAs': { uz: 'Siz kirdingiz', ru: 'Вы вошли как' },
 
   // Подбор господдержки
   'sup.title': { uz: 'Sizga mos davlat yordami', ru: 'Подходящая вам господдержка' },

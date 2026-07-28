@@ -3,6 +3,7 @@ import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useT } from '../i18n'
 import LangSwitch from './LangSwitch'
+import ThemeToggle from './ThemeToggle'
 import ChatBot from './ChatBot'
 import Emblem from './Emblem'
 import Icon from './Icons'
@@ -34,6 +35,7 @@ export default function Layout({ children }) {
   const navLinks = (
     <>
       <NavLink to="/" className={linkCls} end>{t('nav.home')}</NavLink>
+      <NavLink to="/about" className={linkCls}>{t('nav.about')}</NavLink>
       {user && <NavLink to="/register" className={linkCls}>{t('nav.register')}</NavLink>}
       {(isEntrepreneur || (user && !isGov)) && <NavLink to="/cabinet" className={linkCls}>{t('nav.cabinet')}</NavLink>}
       {user && !isGov && <NavLink to="/calculator" className={linkCls}>{t('nav.calculator')}</NavLink>}
@@ -63,7 +65,8 @@ export default function Layout({ children }) {
             {navLinks}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0 ml-auto lg:ml-0 lg:pl-2 lg:border-l border-brand-100">
+          <div className="flex items-center gap-2 shrink-0 ml-auto lg:ml-0 lg:pl-2 lg:border-l border-brand-100">
+            <ThemeToggle />
             <LangSwitch />
             {user ? (
               <div className="flex items-center gap-2">

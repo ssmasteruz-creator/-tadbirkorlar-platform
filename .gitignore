@@ -7,3 +7,6 @@ data/*.db-*
 .DS_Store
 _shot.mjs
 _tour.mjs
+_dark.mjs
+_pdf.mjs
+_verify.mjs

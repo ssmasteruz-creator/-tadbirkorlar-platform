@@ -31,11 +31,21 @@ export default function Agencies() {
       </div>
 
       {/* Монитор интеграций */}
+      {data.you && (
+        <div className="rounded-xl bg-brand-600 text-white px-4 py-3 flex items-center gap-3">
+          <Icon name="shield" size={18} />
+          <span className="text-sm">
+            {t('ag.loggedAs')}: <b>{tObj(data.agencies.find((a) => a.code === data.you)?.name || {})}</b>
+          </span>
+        </div>
+      )}
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {data.agencies.map((a) => {
           const ok = a.status === 'online'
+          const mine = a.code === data.you
           return (
-            <Card key={a.code} className="p-4">
+            <Card key={a.code} className={`p-4 ${mine ? 'ring-2 ring-brand-500' : ''}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="font-medium text-brand-800 text-sm leading-tight">{tObj(a.name)}</div>
                 <span className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full

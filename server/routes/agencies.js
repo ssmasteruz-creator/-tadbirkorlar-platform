@@ -58,7 +58,7 @@ router.get('/', (req, res) => {
   const events = []
   for (const e of recent) {
     // 2–3 события обмена на каждый субъект
-    const picks = [AGENCIES[1], AGENCIES[2], AGENCIES[3], AGENCIES[6]]
+    const picks = [AGENCIES[0], AGENCIES[1], AGENCIES[2], AGENCIES[3], AGENCIES[6]]
     for (const ag of picks) {
       events.push({
         agency: ag.name,
@@ -71,7 +71,22 @@ router.get('/', (req, res) => {
   }
 
   const online = agencies.filter((a) => a.status === 'online').length
+
+  // Если вошёл представитель конкретного ведомства — помечаем «своё» и его ставим первым.
+  const you = req.user.agency || null
+  let orderedAgencies = agencies
+  let feed = events
+  if (you) {
+    orderedAgencies = [...agencies].sort((a, b) => (a.code === you ? -1 : b.code === you ? 1 : 0))
+    const mine = AGENCIES.find((a) => a.code === you)
+    if (mine) {
+      const filtered = events.filter((e) => JSON.stringify(e.agency) === JSON.stringify(mine.name))
+      if (filtered.length) feed = filtered
+    }
+  }
+
   res.json({
+    you,
     summary: {
       total: agencies.length,
       online,
@@ -79,8 +94,8 @@ router.get('/', (req, res) => {
       autoShare: 100,
       connectedServices: connected
     },
-    agencies,
-    events: events.slice(0, 20)
+    agencies: orderedAgencies,
+    events: feed.slice(0, 20)
   })
 })
 
