@@ -41,6 +41,17 @@ router.get('/', (req, res) => {
   const servicesConnected = svc.connected || 0
   const servicesTotal = svc.total || 0
 
+  // Индекс удовлетворённости услугами (аналог ASAN).
+  const ratingAgg = db.prepare('SELECT ROUND(AVG(stars), 2) AS avg, COUNT(*) AS n FROM ratings').get()
+  const satisfaction = {
+    avg: ratingAgg.avg || 0,
+    count: ratingAgg.n || 0,
+    percent: ratingAgg.avg ? Math.round((ratingAgg.avg / 5) * 100) : 0
+  }
+  const byServiceRating = db.prepare(
+    'SELECT service_type AS key, ROUND(AVG(stars), 2) AS value, COUNT(*) AS n FROM ratings GROUP BY key ORDER BY value DESC'
+  ).all()
+
   // Экономический эффект (оценочные средние по демо-модели).
   const AVG_JOBS = 4            // рабочих мест на субъект
   const AVG_TURNOVER_BLN = 0.35 // млрд сум оборота в год на субъект
@@ -105,6 +116,8 @@ router.get('/', (req, res) => {
     bySector,
     byRegion,
     ratingDist,
+    satisfaction,
+    byServiceRating,
     effect,
     kpi
   })

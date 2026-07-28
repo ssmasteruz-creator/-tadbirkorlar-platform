@@ -19,6 +19,38 @@ const DICT = {
   'nav.logout': { uz: 'Chiqish', ru: 'Выход' },
   'nav.calculator': { uz: 'Hisob-kitob', ru: 'Расчёт проекта' },
   'nav.about': { uz: 'Loyiha haqida', ru: 'О проекте' },
+  'nav.registry': { uz: 'Reestr', ru: 'Реестр' },
+
+  // Публичный реестр
+  'reg.title': { uz: 'Ochiq biznes reestri', ru: 'Открытый реестр бизнеса' },
+  'reg.subtitle': { uz: 'Har qanday tadbirkorni STIR yoki nom bo‘yicha tekshiring', ru: 'Проверьте любой бизнес по ИНН или названию' },
+  'reg.search': { uz: 'Nomi yoki STIR bo‘yicha qidirish', ru: 'Поиск по названию или ИНН' },
+  'reg.total': { uz: 'Reestrda jami', ru: 'Всего в реестре' },
+  'reg.name': { uz: 'Nomi', ru: 'Наименование' },
+  'reg.tin': { uz: 'STIR', ru: 'ИНН' },
+  'reg.region': { uz: 'Hudud', ru: 'Регион' },
+  'reg.sector': { uz: 'Soha', ru: 'Отрасль' },
+  'reg.date': { uz: 'Ro‘yxat sanasi', ru: 'Дата регистрации' },
+  'reg.empty': { uz: 'Hech narsa topilmadi', ru: 'Ничего не найдено' },
+  'reg.verify': { uz: 'Sertifikatni tekshirish', ru: 'Проверка сертификата' },
+  'reg.verifyPh': { uz: 'Sertifikat raqami (CERT-…)', ru: 'Номер сертификата (CERT-…)' },
+  'reg.verifyBtn': { uz: 'Tekshirish', ru: 'Проверить' },
+  'reg.valid': { uz: 'Sertifikat haqiqiy', ru: 'Сертификат действителен' },
+  'reg.invalid': { uz: 'Sertifikat topilmadi', ru: 'Сертификат не найден' },
+  'reg.status': { uz: 'Faoliyat yuritmoqda', ru: 'Действующий' },
+
+  // Оценка услуг
+  'rate.title': { uz: 'Xizmatni baholang', ru: 'Оцените услугу' },
+  'rate.saved': { uz: 'Rahmat! Bahoyingiz saqlandi', ru: 'Спасибо! Ваша оценка сохранена' },
+  'rate.your': { uz: 'Sizning bahoyingiz', ru: 'Ваша оценка' },
+
+  // E-советник
+  'adv.title': { uz: 'Keyingi qadamlar', ru: 'Что делать дальше' },
+  'adv.subtitle': { uz: 'Biznesingiz uchun shaxsiy tavsiyalar', ru: 'Персональные рекомендации для вашего бизнеса' },
+  'adv.go': { uz: 'O‘tish', ru: 'Перейти' },
+  'adv.type.grant': { uz: 'Yordam', ru: 'Поддержка' },
+  'adv.type.license': { uz: 'Litsenziya', ru: 'Лицензия' },
+  'adv.type.action': { uz: 'Harakat', ru: 'Действие' },
 
   'about.hero': { uz: 'Yagona ko‘makchi — tadbirkor uchun raqamli davlat', ru: 'Единый помощник — цифровое государство для предпринимателя' },
   'about.lead': {
@@ -217,6 +249,8 @@ const DICT = {
   'dash.now': { uz: 'Hozir', ru: 'Стало' },
   'dash.map': { uz: 'Hududlar xaritasi', ru: 'Карта регионов' },
   'dash.effect': { uz: 'Iqtisodiy samara', ru: 'Экономический эффект' },
+  'dash.satisfaction': { uz: 'Qoniqish indeksi', ru: 'Индекс удовлетворённости' },
+  'dash.satisfactionSub': { uz: 'xizmat baholari asosida', ru: 'по оценкам услуг' },
   'dash.jobs': { uz: 'Ish o‘rinlari (taxminan)', ru: 'Рабочих мест (оценка)' },
   'dash.taxes': { uz: 'Yillik soliq (taxminan)', ru: 'Налоги в год (оценка)' },
   'dash.turnover': { uz: 'Yillik aylanma (taxminan)', ru: 'Оборот в год (оценка)' },

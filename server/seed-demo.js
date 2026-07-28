@@ -87,6 +87,8 @@ function seedDemo(count) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
   const insSvc = db.prepare(
     `INSERT INTO services (enterprise_id, type, status, updated_at) VALUES (?, ?, ?, ?)`)
+  const insRating = db.prepare(
+    `INSERT OR IGNORE INTO ratings (enterprise_id, service_type, stars, created_at) VALUES (?, ?, ?, ?)`)
 
   const SERVICE_TYPES = ['gas', 'electricity', 'water', 'sewage', 'cadastre',
     'license', 'subsidy', 'credit', 'export', 'program']
@@ -124,6 +126,11 @@ function seedDemo(count) {
       const optional = ['subsidy', 'credit', 'export', 'license'].includes(t)
       const status = optional ? (randomInt(0, 100) < 45 ? 'connected' : 'pending') : 'connected'
       insSvc.run(entId, t, status, fmt(registered))
+      // Часть подключённых услуг оценена (высокие оценки — как у ASAN ~100%).
+      if (status === 'connected' && randomInt(0, 100) < 55) {
+        const stars = randomInt(0, 100) < 82 ? randomInt(4, 6) : randomInt(2, 4) // в основном 4–5
+        insRating.run(entId, t, stars, fmt(registered))
+      }
     }
     made++
   }

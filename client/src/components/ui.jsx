@@ -154,6 +154,30 @@ export function Donut({ data, size = 170, colors }) {
   )
 }
 
+// Звёзды: интерактивная оценка (onRate) или только показ (readOnly).
+export function Stars({ value = 0, onRate, size = 20, readOnly = false }) {
+  return (
+    <div className="inline-flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          disabled={readOnly}
+          onClick={() => onRate?.(n)}
+          className={readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110 transition'}
+          aria-label={`${n}`}
+        >
+          <svg width={size} height={size} viewBox="0 0 24 24"
+            fill={n <= Math.round(value) ? '#f59e0b' : 'none'}
+            stroke={n <= Math.round(value) ? '#f59e0b' : '#cbd5e1'} strokeWidth="1.5">
+            <path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6L12 17l-5.4 2.6 1-6L3.3 9.4l6-.9L12 3z" />
+          </svg>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 // Горизонтальная столбчатая диаграмма (без внешних библиотек).
 export function BarList({ data, labelFn }) {
   const max = Math.max(1, ...data.map((d) => d.value))

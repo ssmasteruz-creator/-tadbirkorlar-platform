@@ -11,6 +11,9 @@ import dashboardRoutes from './routes/dashboard.js'
 import calculationsRoutes from './routes/calculations.js'
 import supportRoutes from './routes/support.js'
 import agenciesRoutes from './routes/agencies.js'
+import registryRoutes from './routes/registry.js'
+import ratingsRoutes from './routes/ratings.js'
+import adviserRoutes from './routes/adviser.js'
 
 // Локальные настройки из .env (ключ Claude и пр.), если файл есть.
 try {
@@ -44,6 +47,9 @@ app.use('/api/dashboard', dashboardRoutes)
 app.use('/api/calculations', calculationsRoutes)
 app.use('/api/support', supportRoutes)
 app.use('/api/agencies', agenciesRoutes)
+app.use('/api/registry', registryRoutes)
+app.use('/api/ratings', ratingsRoutes)
+app.use('/api/adviser', adviserRoutes)
 
 // В проде Express отдаёт собранный фронтенд из ../dist.
 if (isProd) {

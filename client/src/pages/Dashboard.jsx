@@ -64,11 +64,14 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <KpiCard icon={<Icon name="building" size={20} />} value={data.summary.totalEnterprises} label={t('dash.enterprises')} />
         <KpiCard icon={<Icon name="fileList" size={20} />} value={data.summary.totalApplications} label={t('dash.applications')} />
         <KpiCard icon={<Icon name="plug" size={20} />} value={`${data.summary.servicesConnected}/${data.summary.servicesTotal}`} label={t('dash.services')} tone="green" />
         <KpiCard icon={<Icon name="clock" size={20} />} value={data.summary.avgRegistrationDays <= 1 ? '≤1' : data.summary.avgRegistrationDays} label={t('dash.avgDays')} tone="amber" />
+        {data.satisfaction && (
+          <KpiCard icon={<Icon name="star" size={20} />} value={`${data.satisfaction.percent}%`} label={t('dash.satisfaction')} tone="green" />
+        )}
       </div>
 
       {/* Экономический эффект для государства */}

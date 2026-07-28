@@ -107,6 +107,17 @@ function migrate() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS ratings (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      enterprise_id INTEGER NOT NULL REFERENCES enterprises(id) ON DELETE CASCADE,
+      service_type  TEXT NOT NULL,
+      stars         INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+      comment       TEXT,
+      created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (enterprise_id, service_type)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_ratings_enterprise ON ratings(enterprise_id);
     CREATE INDEX IF NOT EXISTS idx_calculations_user ON calculations(user_id);
     CREATE INDEX IF NOT EXISTS idx_applications_user ON applications(user_id);
     CREATE INDEX IF NOT EXISTS idx_services_enterprise ON services(enterprise_id);

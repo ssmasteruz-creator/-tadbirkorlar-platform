@@ -11,6 +11,7 @@ export default function Cabinet() {
   const [ent, setEnt] = useState(null)
   const [scoring, setScoring] = useState(null)
   const [programs, setPrograms] = useState([])
+  const [steps, setSteps] = useState([])
 
   useEffect(() => {
     (async () => {
@@ -19,12 +20,14 @@ export default function Cabinet() {
         const e = enterprises[0] || null
         setEnt(e)
         if (e) {
-          const [{ scoring }, sup] = await Promise.all([
+          const [{ scoring }, sup, adv] = await Promise.all([
             api.get(`/api/ai/scoring/${e.id}`),
-            api.get(`/api/support/${e.id}`).catch(() => ({ programs: [] }))
+            api.get(`/api/support/${e.id}`).catch(() => ({ programs: [] })),
+            api.get(`/api/adviser/${e.id}`).catch(() => ({ steps: [] }))
           ])
           setScoring(scoring)
           setPrograms(sup.programs || [])
+          setSteps(adv.steps || [])
         }
       } finally {
         setLoading(false)
@@ -66,6 +69,40 @@ export default function Cabinet() {
           <Badge tone="green">● {t('services.connected')} {ent.connected}/{ent.total}</Badge>
         </div>
       </Card>
+
+      {/* E-советник: следующие шаги */}
+      {steps.length > 0 && (
+        <Card className="p-6">
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold text-brand-800 flex items-center gap-2">
+              <Icon name="badgeCheck" size={20} /> {t('adv.title')}
+            </h2>
+            <p className="text-sm text-brand-500">{t('adv.subtitle')}</p>
+          </div>
+          <div className="space-y-2">
+            {steps.map((s, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-brand-100 hover:bg-brand-50/50 transition">
+                <div className="w-8 h-8 rounded-full bg-brand-600 text-white grid place-items-center text-sm font-bold shrink-0">
+                  {i + 1}
+                </div>
+                <div className="w-9 h-9 rounded-lg bg-brand-50 text-brand-600 grid place-items-center shrink-0">
+                  <Icon name={s.icon} size={18} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-brand-800 flex items-center gap-2">
+                    {tObj(s.title)}
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-brand-50 text-brand-500">{t('adv.type.' + s.type)}</span>
+                  </div>
+                  <div className="text-xs text-brand-500 truncate">{tObj(s.desc)}</div>
+                </div>
+                <Link to={s.link} className="shrink-0 text-xs px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100">
+                  {t('adv.go')} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {scoring && (
         <div>
